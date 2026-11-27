@@ -1,0 +1,33 @@
+{
+  "name": "swim-schedule",
+  "version": "0.1.0",
+  "description": "Find when a swimmer or a club swims, from the PDF programme of a swimming meet.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vamadou/swim-schedule.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vamadou/swim-schedule/issues"
+  },
+  "homepage": "https://github.com/vamadou/swim-schedule#readme",
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "preact": "^11.2.0"
+  },
+  "private": true,
+  "type": "module"
+}

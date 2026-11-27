@@ -1,0 +1,91 @@
+# Swim Schedule
+
+Qui nage quand ? Swim Schedule lit le programme PDF d'une compétition de natation et
+permet de retrouver en quelques secondes les départs d'un nageur ou de tout un club,
+avec une heure estimée pour chaque série.
+
+L'application est une page web installable (PWA) : elle fonctionne sur téléphone, y
+compris sans connexion au bord du bassin. Les PDF sont lus **sur l'appareil** ; aucun
+document ni aucun nom n'est envoyé sur Internet.
+
+## Fonctionnalités
+
+- **Import** d'un ou plusieurs PDF (bouton, glisser-déposer, ou « Partager » vers
+  l'application sur Android). Plusieurs PDF d'une même compétition — un par épreuve
+  ou par journée — sont fusionnés ; ré-importer une version plus récente la remplace.
+  Sur iPhone, il faut d'abord enregistrer le PDF dans l'app Fichiers ; l'application
+  affiche la marche à suivre.
+- **Recherche** par nageur ou par club, insensible aux accents, à la casse et à
+  l'ordre des mots (« ines van den berg », « BERG Inès »…). La liste des clubs du
+  document est proposée tant que rien n'est saisi.
+- **Suivis** : un nageur (☆) ou un club suivi est retenu pour toutes les compétitions
+  importées ensuite. L'onglet *Suivis* montre leurs départs dans l'ordre
+  chronologique, avec le prochain départ mis en avant le jour même.
+- **Programme** complet, épreuve par épreuve et série par série.
+- **Heures estimées** de chaque série (voir ci-dessous) et **recalage en direct**.
+- Interface en français, néerlandais et anglais ; thème clair ou sombre selon l'appareil.
+
+## Documents pris en charge
+
+Les exports **Splash Meet Manager** (le logiciel utilisé par la plupart des clubs
+belges et néerlandais, et par swimrankings.net), en français, néerlandais ou anglais :
+
+- listes de départ (« Liste des séries », « Startlijst », « Start list ») avec
+  séries et couloirs, y compris les relais imprimés sur deux colonnes ;
+- listes d'inscriptions (« Inschrijflijst », « Entry list »), où les séries ne sont
+  pas encore attribuées : seule l'heure de l'épreuve est alors indiquée.
+
+Le PDF doit contenir du texte : un document scanné (image) ne peut pas être lu.
+Les colonnes varient d'un organisateur à l'autre (année de naissance, nation, code
+du club, « CLUB/licence/année »…) ; le parseur les reconnaît par leur contenu.
+
+## Comment les heures sont estimées
+
+1. L'heure imprimée de chaque épreuve sert de référence (affichée sans « ≈ »).
+2. La durée d'une série est le temps d'engagement le plus lent de la série, plus un
+   temps de rotation (60 s par défaut, réglable). Un nageur sans temps (« NT ») est
+   supposé un peu plus lent que le plus lent de l'épreuve.
+3. Entre deux horaires imprimés, les séries sont réparties proportionnellement à
+   leur durée. Si l'écart est trop grand, il est traité comme une pause.
+4. Sans horaire imprimé, les épreuves sont enchaînées ; si le document ne donne
+   aucune heure pour une journée, l'application demande l'heure du premier départ.
+5. **Recalage** : dans le détail d'une série, « Elle démarre maintenant » (ou une
+   heure saisie) décale tous les départs suivants de la journée. Une pause absorbe
+   le retard.
+
+Ce sont des estimations : elles ne remplacent pas les annonces du bord du bassin.
+
+## Développement
+
+```sh
+npm install
+npm run dev        # serveur de développement
+npm test           # tests unitaires (parseur, estimation, recherche)
+npm run build      # vérification des types + build de production dans dist/
+npm run preview    # sert dist/ (service worker inclus)
+```
+
+Organisation du code :
+
+| Dossier | Rôle |
+| --- | --- |
+| `src/parser` | Texte positionné du PDF (pdf.js) → épreuves, séries, nageurs |
+| `src/timing` | Estimation des heures de départ et recalage |
+| `src/search.ts` | Recherche et favoris |
+| `src/ui` | Interface (Preact) |
+| `src/sw.js` | Service worker : hors ligne et réception des PDF partagés |
+| `tests` | Tests, avec des programmes fictifs dans `tests/fixtures` |
+
+Les vrais programmes contiennent des données personnelles, souvent de mineurs : ils
+ne doivent pas être ajoutés au dépôt (`*.pdf` est ignoré par git). Pour vérifier le
+parseur sur des PDF réels gardés hors du dépôt :
+
+```sh
+SAMPLES_DIR=/chemin/vers/les/pdf npx vitest run tests/real-samples.test.ts --silent=false
+```
+
+## Mise en ligne
+
+`dist/` est un site statique, hébergeable n'importe où en HTTPS. Le workflow
+`.github/workflows/deploy.yml` le publie sur GitHub Pages à chaque push sur `main`,
+une fois Pages activé dans *Settings → Pages → Source : GitHub Actions*.

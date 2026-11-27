@@ -1,0 +1,7 @@
+node_modules
+dist
+*.local
+.DS_Store
+# Real start lists contain personal data of (often minor) swimmers: never commit them.
+samples/
+*.pdf
