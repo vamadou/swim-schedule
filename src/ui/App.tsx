@@ -6,7 +6,7 @@ import type { Entry, Heat, Meet, SwimEvent } from '../parser/types';
 import { allStarts, listClubs, matchesFavorite, normalize, personKey, searchStarts, type Favorite, type Start } from '../search';
 import { loadPrefs, meetStore, savePrefs, type Prefs } from '../store';
 import { estimateSchedule, heatDurations, heatKey, timingFor, type Anchor, type HeatTiming } from '../timing/estimate';
-import { EntryRow, EventTitle, HeatCard, TimeBadge, eventDetails, heatLabel } from './HeatCard';
+import { EntryRow, EventTitle, HeatCard, TimeBadge, YearBestTable, eventDetails, heatLabel } from './HeatCard';
 
 type Tab = 'followed' | 'search' | 'programme';
 interface Notice {
@@ -184,6 +184,7 @@ export function App() {
     });
   };
   const removeFavorite = (fav: Favorite) => setPrefs({ favorites: prefs.favorites.filter((f) => f !== fav) });
+  const pauseFavorite = (fav: Favorite) => setPrefs({ favorites: prefs.favorites.map((f) => (f === fav ? { ...f, paused: !f.paused } : f)) });
 
   const setAnchors = (next: Anchor[]) => meet && setPrefs({ anchors: { ...prefs.anchors, [meet.id]: next } });
   const anchorHeat = (eventId: string, heat: number, seconds: number | null) => {
@@ -254,7 +255,8 @@ export function App() {
     );
   }
 
-  const followedStarts = starts.filter((s) => inDay(s.event) && prefs.favorites.some((f) => matchesFavorite(s.entry, f)));
+  const shownFavorites = prefs.favorites.filter((f) => !f.paused);
+  const followedStarts = starts.filter((s) => inDay(s.event) && shownFavorites.some((f) => matchesFavorite(s.entry, f)));
   const found = query.trim() ? searchStarts(starts, query).filter((s) => inDay(s.event)) : [];
   const foundSwimmers = new Set(found.filter((s) => !s.entry.relay).map((s) => personKey(s.entry.name))).size;
   const words = normalize(query).split(' ').filter(Boolean);
@@ -340,7 +342,9 @@ export function App() {
         {(['followed', 'search', 'programme'] as Tab[]).map((t) => (
           <button type="button" role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
             {tr(t === 'followed' ? 'tabFollowed' : t === 'search' ? 'tabSearch' : 'tabProgramme')}
-            {t === 'followed' && prefs.favorites.length > 0 && <span class="count">{prefs.favorites.length}</span>}
+            {t === 'followed' && prefs.favorites.length > 0 && (
+              <span class="count">{shownFavorites.length === prefs.favorites.length ? prefs.favorites.length : `${shownFavorites.length}/${prefs.favorites.length}`}</span>
+            )}
           </button>
         ))}
       </nav>
@@ -372,16 +376,31 @@ export function App() {
               <>
                 <ul class="chips">
                   {prefs.favorites.map((f) => (
-                    <li class={`chip${starts.some((s) => matchesFavorite(s.entry, f)) ? '' : ' absent'}`}>
-                      <span class="chip-kind" aria-hidden="true">{f.kind === 'club' ? '⚑' : '★'}</span>
-                      {f.label}
-                      <button type="button" aria-label={`${tr('unfollow')} ${f.label}`} onClick={() => removeFavorite(f)}>
+                    <li class={`chip${f.paused ? ' paused' : ''}${starts.some((s) => matchesFavorite(s.entry, f)) ? '' : ' absent'}`}>
+                      <button
+                        type="button"
+                        class="chip-toggle"
+                        aria-pressed={!f.paused}
+                        title={tr(f.paused ? 'resumeFollow' : 'pauseFollow', { name: f.label })}
+                        onClick={() => pauseFavorite(f)}
+                      >
+                        <span class="chip-kind" aria-hidden="true">{f.kind === 'club' ? '⚑' : f.paused ? '☆' : '★'}</span>
+                        {f.label}
+                      </button>
+                      <button type="button" class="chip-remove" aria-label={`${tr('unfollow')} ${f.label}`} onClick={() => removeFavorite(f)}>
                         ✕
                       </button>
                     </li>
                   ))}
                 </ul>
-                {followedStarts.length === 0 ? <p class="empty">{tr('followedNotHere')}</p> : renderGroups(followedStarts, true)}
+                {prefs.favorites.length > 1 && <p class="chips-hint">{tr('followHint')}</p>}
+                {shownFavorites.length === 0 ? (
+                  <p class="empty">{tr('allPaused')}</p>
+                ) : followedStarts.length === 0 ? (
+                  <p class="empty">{tr('followedNotHere')}</p>
+                ) : (
+                  renderGroups(followedStarts, true)
+                )}
               </>
             )}
           </section>
@@ -725,6 +744,7 @@ function EventRow({ event, timings, now, tr, favorites, onToggle, onOpen }: Even
         </span>
         {heats.length > 0 && <span class={`chevron${open ? ' down' : ''}`} aria-hidden="true">›</span>}
       </button>
+      {open && <YearBestTable event={event} tr={tr} highlight={(entry) => favorites.some((f) => matchesFavorite(entry, f))} />}
       {open &&
         heats.map((heat) => (
           <div class="sub-heat">
@@ -796,6 +816,7 @@ function HeatSheet({ event, heat, timing, anchored, now, tr, favorites, highligh
           </button>
         )}
       </div>
+      <YearBestTable event={event} tr={tr} highlight={highlight} />
     </Modal>
   );
 }

@@ -536,16 +536,46 @@ button {
   color: var(--muted);
 }
 
-.chip button {
-  width: 28px;
-  height: 28px;
+.chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.chip-remove {
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   color: var(--muted);
   font-size: 0.8rem;
 }
 
+.chip.paused {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--muted);
+}
+
+.chip.paused .chip-kind {
+  color: var(--muted);
+}
+
+.chip.paused .chip-toggle {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+.chips-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: -4px 2px 10px;
+}
+
 @media (hover: hover) {
-  .chip button:hover {
+  .chip-remove:hover {
     background: rgb(0 0 0 / 8%);
   }
 }
@@ -1052,4 +1082,85 @@ div.empty {
   padding: 10px 18px;
   font-weight: 600;
   min-height: 44px;
+}
+
+/* Comparison by year of birth */
+
+.standing {
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.standing .nowrap {
+  display: inline-block;
+  white-space: pre;
+}
+
+.year-best {
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.modal-body .year-best {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.year-best summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+.year-best table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.year-best th,
+.year-best td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: baseline;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.year-best td:nth-child(3) {
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.year-best thead th {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.year-best th:first-child,
+.year-best td:first-child {
+  padding-left: 14px;
+}
+
+.year-best th:last-child,
+.year-best td:last-child {
+  padding-right: 14px;
+}
+
+.year-best .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.year-best tr.highlighted {
+  background: var(--gold-soft);
+}
+
+.year-best p {
+  padding: 8px 14px 12px;
+  border-top: 1px solid var(--line);
 }

@@ -9,6 +9,14 @@ export function clock(seconds: number): string {
   return `${h}:${String(m).padStart(2, '0')}`;
 }
 
+/** "2:50.27" or "37.26" from a swim time in seconds. */
+export function swimTime(seconds: number): string {
+  const hundredths = Math.round(seconds * 100);
+  const minutes = Math.floor(hundredths / 6000);
+  const rest = (hundredths % 6000) / 100;
+  return minutes > 0 ? `${minutes}:${rest.toFixed(2).padStart(5, '0')}` : rest.toFixed(2);
+}
+
 /** "+1:05" for a day without clock times. */
 export function offset(seconds: number): string {
   const total = Math.round(seconds / 60);

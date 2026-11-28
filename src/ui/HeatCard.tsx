@@ -1,6 +1,7 @@
-import { birthYear, countdown, timingLabel } from '../format';
+import { birthYear, countdown, swimTime, timingLabel } from '../format';
 import type { Translate } from '../i18n';
 import type { Entry, Heat, SwimEvent } from '../parser/types';
+import { bestByBirthYear, peerStanding, type PeerStanding } from '../peers';
 import { personKey, type Favorite } from '../search';
 import type { HeatTiming } from '../timing/estimate';
 
@@ -37,15 +38,63 @@ export function TimeBadge({ timing, now, tr }: { timing: HeatTiming | undefined;
   );
 }
 
+/** "2nd of 14 born in 2010 · best 2:50.27", comparing entry times within a year of birth. */
+function standingLabel(standing: PeerStanding, tr: Translate): string | undefined {
+  const { year, rank } = standing;
+  const params = { year: birthYear(year.yob) ?? year.yob, n: year.times.length, best: swimTime(year.best) };
+  if (rank === undefined) return tr('yearOnly', params);
+  // Alone in the year: there is nobody to compare with.
+  if (year.times.length < 2) return undefined;
+  return rank === 1 ? tr('yearFirst', params) : tr('yearRank', { ...params, rank });
+}
+
+/** Best entry time of an event for each year of birth. */
+export function YearBestTable({ event, tr, highlight }: { event: SwimEvent; tr: Translate; highlight?: (entry: Entry) => boolean }) {
+  const years = bestByBirthYear(event);
+  if (years.length === 0) return null;
+  return (
+    <details class="year-best">
+      <summary>{tr('yearBestTitle')}</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{tr('yearColumn')}</th>
+            <th scope="col">{tr('bestColumn')}</th>
+            <th scope="col">{tr('swimmerColumn')}</th>
+            <th scope="col" class="num">n</th>
+          </tr>
+        </thead>
+        <tbody>
+          {years.map((y) => (
+            <tr class={highlight?.(y.holder) ? 'highlighted' : ''}>
+              <th scope="row">{birthYear(y.yob) ?? y.yob}</th>
+              <td class="num">{swimTime(y.best)}</td>
+              <td>
+                {y.holder.name}
+                {y.holder.club && <span class="muted"> · {y.holder.club}</span>}
+              </td>
+              <td class="num">{y.count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="muted small">{tr('yearBestNote')}</p>
+    </details>
+  );
+}
+
 interface EntryRowProps {
   entry: Entry;
   tr: Translate;
   favorites: Favorite[];
   highlighted?: boolean;
+  /** How the entry time compares with the swimmers of the event born the same year. */
+  standing?: PeerStanding;
   onToggle: (entry: Entry) => void;
 }
 
-export function EntryRow({ entry, tr, favorites, highlighted, onToggle }: EntryRowProps) {
+export function EntryRow({ entry, tr, favorites, highlighted, standing, onToggle }: EntryRowProps) {
+  const standingText = standing && standingLabel(standing, tr);
   const followed = !entry.relay && favorites.some((f) => f.kind === 'swimmer' && f.key === personKey(entry.name));
   const year = birthYear(entry.yob);
   return (
@@ -62,6 +111,13 @@ export function EntryRow({ entry, tr, favorites, highlighted, onToggle }: EntryR
           {entry.status && <span class="status"> {entry.status}</span>}
         </span>
         <span class="club">{entry.relay ? (entry.members ?? tr('relayTeam')) : [entry.club, entry.nation].filter(Boolean).join(' · ')}</span>
+        {standingText && (
+          <span class="standing">
+            {standingText.split(' · ').map((part, i, parts) => (
+              <span class="nowrap">{i < parts.length - 1 ? `${part} · ` : part}</span>
+            ))}
+          </span>
+        )}
       </span>
       <span class="entry-time" title={tr('entryTime')}>
         {entry.entryTimeText ?? ''}
@@ -115,7 +171,7 @@ export function HeatCard({ event, heat, entries, timing, now, tr, favorites, nex
       </button>
       <ul class="entries">
         {entries.map((entry) => (
-          <EntryRow entry={entry} tr={tr} favorites={favorites} onToggle={onToggle} />
+          <EntryRow entry={entry} tr={tr} favorites={favorites} standing={peerStanding(event, entry)} onToggle={onToggle} />
         ))}
       </ul>
     </article>

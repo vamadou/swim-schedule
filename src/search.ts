@@ -56,6 +56,8 @@ export interface Favorite {
   kind: 'swimmer' | 'club';
   key: string;
   label: string;
+  /** Kept in the list but left out of the "Following" view for now. */
+  paused?: boolean;
 }
 
 export function matchesFavorite(entry: Entry, favorite: Favorite): boolean {
