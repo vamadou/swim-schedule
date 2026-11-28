@@ -1197,7 +1197,7 @@ div.empty {
   align-self: center;
   width: auto;
   max-width: 100%;
-  max-height: 58dvh;
+  max-height: 66dvh;
   aspect-ratio: 390 / 760;
   border-radius: 14px;
   border: 1px solid var(--line);
