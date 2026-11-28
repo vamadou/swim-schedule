@@ -1,6 +1,6 @@
 {
   "name": "swim-schedule",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find when a swimmer or a club swims, from the PDF programme of a swimming meet.",
   "scripts": {
     "dev": "vite",

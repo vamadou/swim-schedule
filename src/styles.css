@@ -1169,3 +1169,13 @@ div.empty {
   padding: 8px 14px 12px;
   border-top: 1px solid var(--line);
 }
+
+.banner.update {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.version {
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}

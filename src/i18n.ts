@@ -100,6 +100,7 @@ const fr = {
   yearRank: '{rank}ᵉ temps sur {n} nés en {year} · meilleur {best}',
   yearFirst: 'Meilleur temps des {n} nés en {year}',
   yearOnly: 'Nés en {year} : meilleur temps {best}',
+  version: 'Version {version}',
   updateReady: 'Nouvelle version disponible',
   reload: 'Recharger',
 };
@@ -205,6 +206,7 @@ const nl: Dict = {
   yearRank: '{rank}e tijd van {n} geboren in {year} · beste {best}',
   yearFirst: 'Beste tijd van de {n} geboren in {year}',
   yearOnly: 'Geboren in {year}: beste tijd {best}',
+  version: 'Versie {version}',
   updateReady: 'Nieuwe versie beschikbaar',
   reload: 'Herladen',
 };
@@ -308,6 +310,7 @@ const en: Dict = {
   yearRank: 'No. {rank} of {n} born in {year} · best {best}',
   yearFirst: 'Fastest of the {n} born in {year}',
   yearOnly: 'Born in {year}: best time {best}',
+  version: 'Version {version}',
   updateReady: 'New version available',
   reload: 'Reload',
 };

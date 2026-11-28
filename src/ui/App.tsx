@@ -21,6 +21,15 @@ interface HeatGroup {
 
 const NO_ANCHORS: Anchor[] = [];
 
+/** Fired on window when a newer version of the app has been downloaded. */
+export const UPDATE_EVENT = 'swim-schedule:update';
+
+/** "0.2.0 · 28 Nov 2026, 09:17 · a1b2c3d": enough to tell two builds apart. */
+function versionLabel(lang: Lang): string {
+  const built = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(__APP_BUILT__));
+  return [__APP_VERSION__, built, __APP_COMMIT__].filter(Boolean).join(' · ');
+}
+
 /** Groups chronological starts by heat, so that club mates in the same heat share a card. */
 function groupByHeat(starts: Start[]): HeatGroup[] {
   const groups: HeatGroup[] = [];
@@ -60,6 +69,7 @@ export function App() {
   const [sheet, setSheet] = useState<{ eventId: string; heat: number } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [updateReady, setUpdateReady] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -84,6 +94,12 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  useEffect(() => {
+    const onUpdate = () => setUpdateReady(true);
+    window.addEventListener(UPDATE_EVENT, onUpdate);
+    return () => window.removeEventListener(UPDATE_EVENT, onUpdate);
+  }, []);
 
   useEffect(() => {
     meetStore
@@ -218,6 +234,14 @@ export function App() {
   const fileInputEl = (
     <input ref={fileInput} type="file" accept="application/pdf,.pdf" multiple hidden onChange={(e) => void handleFiles((e.target as HTMLInputElement).files)} />
   );
+  const updateEl = updateReady && (
+    <div class="banner update" role="status">
+      <p>{tr('updateReady')}</p>
+      <button type="button" class="primary" onClick={() => location.reload()}>
+        {tr('reload')}
+      </button>
+    </div>
+  );
   const noticeEl = (busy || notice) && (
     <div class={`notice ${busy ? 'busy' : notice!.kind}`} role="status">
       {busy ? <p>{busy}</p> : notice!.lines.map((l) => <p>{l}</p>)}
@@ -242,6 +266,7 @@ export function App() {
           <h1>{tr('appName')}</h1>
           <p class="tagline">{tr('tagline')}</p>
         </header>
+        {updateEl}
         {noticeEl}
         <button type="button" class="primary big" onClick={() => fileInput.current?.click()}>
           {tr('importPdf')}
@@ -323,6 +348,7 @@ export function App() {
         </button>
       </header>
 
+      {updateEl}
       {noticeEl}
 
       {days.length > 1 && (
@@ -533,6 +559,7 @@ export function App() {
           </div>
           <ImportHelp tr={tr} button={tr('addPdf')} />
           <p class="muted small">{tr('privacy')}</p>
+          <p class="muted small version">{tr('version', { version: versionLabel(lang) })}</p>
           {confirmingDelete ? (
             <div class="confirm" role="alertdialog" aria-label={tr('deleteMeet')}>
               <p>{tr('confirmDelete', { title: meet.title })}</p>

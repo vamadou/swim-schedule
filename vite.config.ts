@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import preact from '@preact/preset-vite';
@@ -21,7 +22,25 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** Short id of the commit being built: from CI when available, else from the local checkout. */
+function commitId(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return '';
+  }
+}
+
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
 export default defineConfig({
+  // Shown in the settings, so that one can tell which version a device is running.
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_COMMIT__: JSON.stringify(commitId()),
+    __APP_BUILT__: JSON.stringify(new Date().toISOString()),
+  },
   // Relative paths: the app can be hosted in any sub-folder (GitHub Pages, ...).
   base: './',
   plugins: [preact(), serviceWorker()],
