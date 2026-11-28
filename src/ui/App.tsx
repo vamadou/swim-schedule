@@ -5,7 +5,7 @@ import { importFiles } from '../import';
 import type { Entry, Heat, Meet, SwimEvent } from '../parser/types';
 import { allStarts, listClubs, matchesFavorite, normalize, personKey, searchStarts, type Favorite, type Start } from '../search';
 import { loadPrefs, meetStore, savePrefs, type Prefs } from '../store';
-import { estimateSchedule, heatDurations, heatKey, timingFor, type Anchor, type HeatTiming } from '../timing/estimate';
+import { delayOutlook, estimateSchedule, heatDurations, heatKey, listPauses, timingFor, type Anchor, type HeatTiming, type Pause } from '../timing/estimate';
 import { Guide } from './Guide';
 import { EntryRow, EventTitle, HeatCard, TimeBadge, YearBestTable, eventDetails, heatLabel } from './HeatCard';
 
@@ -123,6 +123,8 @@ export function App() {
     [meet, anchors, prefs.turnover],
   );
   const days = useMemo(() => [...new Set(meet?.events.map((e) => e.date).filter((d): d is string => !!d))].sort(), [meet]);
+  /** Breaks of the programme, by the event they follow. */
+  const pauses = useMemo(() => new Map((meet ? listPauses(meet, timings) : []).map((p) => [p.afterEventId, p])), [meet, timings]);
 
   // Open on today's programme when the meet is under way.
   useEffect(() => {
@@ -311,9 +313,18 @@ export function App() {
     return groups.map((g, i) => {
       const header = g.event.date && g.event.date !== lastDate && day === null ? <h2 class="day-title">{dayLabel(g.event.date, lang, true)}</h2> : null;
       lastDate = g.event.date;
+      // A break of the programme falling between this card and the previous one.
+      const previous = groups[i - 1];
+      const between =
+        previous && previous.event !== g.event && previous.event.date === g.event.date
+          ? meet.events.slice(meet.events.indexOf(previous.event), meet.events.indexOf(g.event)).flatMap((e) => pauses.get(e.id) ?? [])
+          : [];
       return (
         <>
           {header}
+          {between.map((pause) => (
+            <PauseRow pause={pause} tr={tr} />
+          ))}
           <HeatCard
             event={g.event}
             heat={g.heat}
@@ -520,6 +531,7 @@ export function App() {
                   onToggle={toggleSwimmer}
                   onOpen={(heat) => setSheet({ eventId: event.id, heat })}
                 />
+                {pauses.has(event.id) && <PauseRow pause={pauses.get(event.id)!} tr={tr} />}
               </>
             ))}
           </section>
@@ -721,15 +733,15 @@ function DayBanners({ meet, days, timings, anchors, lang, tr, turnover, onAnchor
         if (dayAnchors.length === 0) return null;
         // The delay in force is the one of the latest anchored heat of the day.
         const latest = dayAnchors
-          .map((a) => timings.get(heatKey(a.eventId, a.heat)))
-          .filter((t): t is HeatTiming => !!t)
-          .sort((a, b) => b.start - a.start)[0];
-        const minutes = Math.round((latest?.delay ?? 0) / 60);
+          .map((a) => ({ a, t: timings.get(heatKey(a.eventId, a.heat)) }))
+          .filter((x): x is { a: Anchor; t: HeatTiming } => !!x.t)
+          .sort((x, y) => y.t.start - x.t.start)[0];
+        const outlook = latest && delayOutlook(meet, timings, latest.a.eventId, latest.a.heat);
         return (
           <div class="banner">
             <p>
               {days.length > 1 && <strong>{dayLabel(date, lang)} · </strong>}
-              {minutes > 0 ? tr('delayLate', { n: minutes }) : minutes < 0 ? tr('delayEarly', { n: -minutes }) : tr('delayNone')}
+              {delayMessage(outlook, tr)}
             </p>
             <button type="button" class="link" onClick={() => onReset(date)}>
               {tr('resetAnchors')}
@@ -739,6 +751,24 @@ function DayBanners({ meet, days, timings, anchors, lang, tr, turnover, onAnchor
       })}
     </>
   );
+}
+
+/** Says how far the observed delay carries: to the end of the day, or to a break that absorbs it. */
+function delayMessage(outlook: ReturnType<typeof delayOutlook>, tr: Translate): string {
+  const minutes = Math.round((outlook?.delay ?? 0) / 60);
+  if (!outlook || minutes === 0) return tr('delayNone');
+  const { pause } = outlook;
+  const rest = pause ? Math.round(pause.rest / 60) : 0;
+  const times: Record<string, string> = pause ? { pause: clock(pause.start), resume: clock(pause.end) } : {};
+  if (minutes > 0) {
+    if (!pause) return tr('delayLateEnd', { n: minutes });
+    return rest > 0 ? tr('delayLatePartial', { n: minutes, rest, ...times }) : tr('delayLateBreak', { n: minutes, ...times });
+  }
+  return pause && rest === 0 ? tr('delayEarlyBreak', { n: -minutes, ...times }) : tr('delayEarlyEnd', { n: -minutes });
+}
+
+function PauseRow({ pause, tr }: { pause: Pause; tr: Translate }) {
+  return <p class="pause-row">{tr('pause', { from: clock(pause.start), to: clock(pause.end) })}</p>;
 }
 
 function FirstStartForm({ label, tr, onSubmit }: { label: string; tr: Translate; onSubmit: (seconds: number) => void }) {

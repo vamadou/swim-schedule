@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry, Meet, SwimEvent } from '../src/parser/types';
-import { estimateSchedule, heatDurations, heatKey } from '../src/timing/estimate';
+import { delayOutlook, estimateSchedule, heatDurations, heatKey, listPauses } from '../src/timing/estimate';
 
 const swimmer = (lane: number, entryTime?: number): Entry => ({ lane, name: `Swimmer ${lane}`, entryTime });
 
@@ -115,6 +115,28 @@ describe('schedule estimation', () => {
     const veryLate = estimateSchedule(meet, [{ eventId: '1', heat: 1, seconds: at(12, 30) }]);
     // 150 min late, the 115 min break absorbs most of it.
     expect(veryLate.get(heatKey('2', 1))).toMatchObject({ start: at(12, 35), delay: 35 * 60 });
+  });
+
+  it('lists the breaks of the programme', () => {
+    const meet = meetOf(event(1, 600, [[90], [90]]), event(2, 720, [[60]]), event(3, 722, [[60]]));
+    expect(listPauses(meet, estimateSchedule(meet))).toEqual([{ date: '2026-11-14', afterEventId: '1', start: at(10, 5), end: at(12, 0) }]);
+    // Half an hour late: the break is that much shorter.
+    const late = estimateSchedule(meet, [{ eventId: '1', heat: 1, seconds: at(10, 30) }]);
+    expect(listPauses(meet, late)).toEqual([{ date: '2026-11-14', afterEventId: '1', start: at(10, 35), end: at(12, 0) }]);
+    // Later than the whole break: no break is left.
+    const veryLate = estimateSchedule(meet, [{ eventId: '1', heat: 1, seconds: at(12, 30) }]);
+    expect(listPauses(meet, veryLate)).toEqual([]);
+  });
+
+  it('tells how far an observed delay carries', () => {
+    const meet = meetOf(event(1, 600, [[90], [90]]), event(2, 720, [[60]]), event(3, 722, [[60]]));
+    const late = estimateSchedule(meet, [{ eventId: '1', heat: 1, seconds: at(10, 30) }]);
+    expect(delayOutlook(meet, late, '1', 1)).toEqual({ delay: 1800, pause: { start: at(10, 35), end: at(12, 0), rest: 0 } });
+    const veryLate = estimateSchedule(meet, [{ eventId: '1', heat: 1, seconds: at(12, 30) }]);
+    expect(delayOutlook(meet, veryLate, '1', 1)).toEqual({ delay: 9000, pause: { start: at(12, 35), end: at(12, 35), rest: 35 * 60 } });
+    // After the break nothing absorbs a delay any more.
+    const afternoon = estimateSchedule(meet, [{ eventId: '2', heat: 1, seconds: at(12, 10) }]);
+    expect(delayOutlook(meet, afternoon, '2', 1)).toEqual({ delay: 600 });
   });
 
   it('keeps days independent', () => {

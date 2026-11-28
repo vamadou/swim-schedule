@@ -1266,3 +1266,24 @@ div.empty {
 .guide-text span {
   color: var(--muted);
 }
+
+/* A break in the programme, between two cards */
+
+.pause-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 4px 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pause-row::before,
+.pause-row::after {
+  content: '';
+  flex: 1;
+  border-top: 1.5px dashed var(--line);
+}

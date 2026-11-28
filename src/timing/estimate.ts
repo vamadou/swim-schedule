@@ -23,6 +23,8 @@ export interface HeatTiming {
   relative?: boolean;
   /** Shift applied on top of the printed schedule, from the user's anchors. */
   delay: number;
+  /** Free time the printed schedule leaves after this heat, before the next event: a break. */
+  slackAfter?: number;
 }
 
 export interface EstimateOptions {
@@ -191,6 +193,7 @@ export function estimateSchedule(meet: Meet, anchors: Anchor[] = [], options: Es
         source: anchored !== undefined ? 'manual' : slot.scheduled && delay === 0 ? 'scheduled' : 'estimated',
         relative: stillRelative || undefined,
         delay: relative ? 0 : delay,
+        slackAfter: !relative && slot.slackAfter > 0 ? slot.slackAfter : undefined,
       });
       // A break lets the meet catch up (or wait for) the printed schedule.
       if (!relative && slot.slackAfter > 0) {
@@ -199,6 +202,64 @@ export function estimateSchedule(meet: Meet, anchors: Anchor[] = [], options: Es
     }
   }
   return result;
+}
+
+/** Every heat of the meet with its timing, in start order. */
+function timeline(meet: Meet, timings: Map<string, HeatTiming>): { event: SwimEvent; heat: number; timing: HeatTiming }[] {
+  const out: { event: SwimEvent; heat: number; timing: HeatTiming }[] = [];
+  for (const event of meet.events) {
+    for (const { heat } of heatDurations(event)) {
+      const timing = timings.get(heatKey(event.id, heat));
+      if (timing) out.push({ event, heat, timing });
+    }
+  }
+  return out;
+}
+
+/** A break in the programme, as it stands once delays are taken into account. */
+export interface Pause {
+  date?: string;
+  /** The break follows the last heat of this event. */
+  afterEventId: string;
+  /** Seconds after midnight. */
+  start: number;
+  end: number;
+}
+
+/** The breaks of at least `minimum` seconds left by the printed schedule. */
+export function listPauses(meet: Meet, timings: Map<string, HeatTiming>, minimum = 10 * 60): Pause[] {
+  const heats = timeline(meet, timings);
+  const pauses: Pause[] = [];
+  heats.forEach(({ event, timing }, i) => {
+    const next = heats[i + 1];
+    if (!next || next.timing.date !== timing.date || (timing.slackAfter ?? 0) < minimum) return;
+    const start = timing.start + timing.duration;
+    // A delay longer than the break leaves no break at all.
+    if (next.timing.start - start >= 60) pauses.push({ date: timing.date, afterEventId: event.id, start, end: next.timing.start });
+  });
+  return pauses;
+}
+
+/** What becomes of the delay observed at a heat: how far it carries, and what a break does to it. */
+export interface DelayOutlook {
+  /** Delay in seconds at the observed heat; negative when ahead of the programme. */
+  delay: number;
+  /** The first break that changes the delay, if any before the end of the day. */
+  pause?: { start: number; end: number; rest: number };
+}
+
+export function delayOutlook(meet: Meet, timings: Map<string, HeatTiming>, eventId: string, heat: number): DelayOutlook | undefined {
+  const heats = timeline(meet, timings);
+  const from = heats.findIndex((h) => h.event.id === eventId && h.heat === heat);
+  if (from < 0) return undefined;
+  const { delay, date } = heats[from].timing;
+  for (let i = from + 1; i < heats.length && heats[i].timing.date === date; i++) {
+    const { timing } = heats[i];
+    if (timing.delay === delay) continue;
+    const before = heats[i - 1].timing;
+    return { delay, pause: { start: before.start + before.duration, end: timing.start, rest: timing.delay } };
+  }
+  return { delay };
 }
 
 /** Timing of an entry's heat, falling back to the event start for entry lists. */

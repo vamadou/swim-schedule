@@ -23,7 +23,7 @@ const EVENTS = [
   { day: 0, gender: 'M', title: 'Messieurs, 200m Brasse', distance: 200, stroke: 'Brasse', entrants: 11 },
   { day: 0, gender: 'F', title: 'Dames, 50m Libre', distance: 50, stroke: 'Libre', entrants: 23 },
   { day: 0, gender: 'M', title: 'Messieurs, 50m Libre', distance: 50, stroke: 'Libre', entrants: 17 },
-  { day: 0, gender: 'F', title: 'Dames, 100m Dos', distance: 100, stroke: 'Dos', entrants: 17 },
+  { day: 0, gender: 'F', title: 'Dames, 100m Dos', distance: 100, stroke: 'Dos', entrants: 17, pauseBefore: 30 },
   { day: 0, gender: 'M', title: 'Messieurs, 100m Dos', distance: 100, stroke: 'Dos', entrants: 12 },
   { day: 1, gender: 'F', title: 'Dames, 100m Brasse', distance: 100, stroke: 'Brasse', entrants: 18 },
   { day: 1, gender: 'M', title: 'Messieurs, 100m Libre', distance: 100, stroke: 'Libre', entrants: 16 },
@@ -86,6 +86,8 @@ function buildMeet() {
         at += size;
         heats.push(group.map((s, k) => ({ ...s, lane: LANE_ORDER[k], time: s.seconds === Infinity ? 'NT' : formatTime(s.seconds) })).sort((a, b) => a.lane - b.lane));
       }
+      // A break in the programme: the next event starts later than the previous one ends.
+      clock[e.day] += e.pauseBefore || 0;
       const time = clock[e.day];
       const duration = heats.reduce((sum, heat) => sum + Math.max(...heat.map((s) => (s.seconds === Infinity ? 0 : s.seconds))) + 55, 0);
       clock[e.day] = Math.ceil((time + duration / 60) / 5) * 5;
