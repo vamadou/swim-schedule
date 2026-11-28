@@ -6,6 +6,7 @@ import type { Entry, Heat, Meet, SwimEvent } from '../parser/types';
 import { allStarts, listClubs, matchesFavorite, normalize, personKey, searchStarts, type Favorite, type Start } from '../search';
 import { loadPrefs, meetStore, savePrefs, type Prefs } from '../store';
 import { estimateSchedule, heatDurations, heatKey, timingFor, type Anchor, type HeatTiming } from '../timing/estimate';
+import { Guide } from './Guide';
 import { EntryRow, EventTitle, HeatCard, TimeBadge, YearBestTable, eventDetails, heatLabel } from './HeatCard';
 
 type Tab = 'followed' | 'search' | 'programme';
@@ -70,6 +71,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [updateReady, setUpdateReady] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -274,8 +276,16 @@ export function App() {
         <p class="hint">{tr('dropHint')}</p>
         <p class="hint">{tr('supported')}</p>
         <p class="hint privacy">{tr('privacy')}</p>
+        <button type="button" class="secondary" onClick={() => setGuideOpen(true)}>
+          <PlayIcon /> {tr('guideOpen')}
+        </button>
         <ImportHelp tr={tr} button={tr('importPdf')} open={detectPlatform() === 'ios'} />
         <LangSwitch lang={lang} onChange={(l) => setPrefs({ lang: l })} />
+        {guideOpen && (
+          <Modal title={tr('guideTitle')} tr={tr} onClose={() => setGuideOpen(false)}>
+            <Guide lang={lang} tr={tr} />
+          </Modal>
+        )}
       </div>
     );
   }
@@ -533,6 +543,12 @@ export function App() {
         />
       )}
 
+      {guideOpen && (
+        <Modal title={tr('guideTitle')} tr={tr} onClose={() => setGuideOpen(false)}>
+          <Guide lang={lang} tr={tr} />
+        </Modal>
+      )}
+
       {settingsOpen && (
         <Modal
           title={tr('settings')}
@@ -557,6 +573,16 @@ export function App() {
             </select>
             <p class="muted small">{tr('turnoverHelp')}</p>
           </div>
+          <button
+            type="button"
+            class="secondary"
+            onClick={() => {
+              setSettingsOpen(false);
+              setGuideOpen(true);
+            }}
+          >
+            <PlayIcon /> {tr('guideOpen')}
+          </button>
           <ImportHelp tr={tr} button={tr('addPdf')} />
           <p class="muted small">{tr('privacy')}</p>
           <p class="muted small version">{tr('version', { version: versionLabel(lang) })}</p>
@@ -876,6 +902,15 @@ function PlusIcon() {
     <svg {...iconProps}>
       <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
       <path d="M14 3v5h5M12 11v6M9 14h6" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg class="inline-icon" {...iconProps} width={18} height={18}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M10 8.5v7l6-3.5z" fill="currentColor" />
     </svg>
   );
 }

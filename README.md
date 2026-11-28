@@ -23,7 +23,11 @@ document ni aucun nom n'est envoyé sur Internet.
   chronologique, avec le prochain départ mis en avant le jour même.
 - **Programme** complet, épreuve par épreuve et série par série.
 - **Heures estimées** de chaque série (voir ci-dessous) et **recalage en direct**.
+- **Démonstration** : une courte vidéo, découpée en chapitres, montre les fonctions
+  sur une compétition inventée (écran d'accueil et réglages).
 - Interface en français, néerlandais et anglais ; thème clair ou sombre selon l'appareil.
+- Les réglages indiquent la version installée ; l'application signale quand une
+  nouvelle version est prête.
 
 ## Documents pris en charge
 
@@ -74,7 +78,15 @@ Organisation du code :
 | `src/search.ts` | Recherche et favoris |
 | `src/ui` | Interface (Preact) |
 | `src/sw.js` | Service worker : hors ligne et réception des PDF partagés |
+| `scripts/help-video` | Enregistrement de la vidéo de démonstration |
 | `tests` | Tests, avec des programmes fictifs dans `tests/fixtures` |
+
+La vidéo de démonstration (`public/help/`) est enregistrée automatiquement à partir de
+l'application réelle et d'une compétition entièrement inventée. Après un changement
+d'interface, `npm run guide` la régénère dans les trois langues ; il faut Playwright
+(avec Chromium) et ffmpeg sur la machine. Les légendes ne sont pas incrustées dans la
+vidéo : ce sont des textes de l'application (`src/i18n.ts`), synchronisés par
+`src/ui/guide.json`.
 
 Les vrais programmes contiennent des données personnelles, souvent de mineurs : ils
 ne doivent pas être ajoutés au dépôt (`*.pdf` est ignoré par git). Pour vérifier le

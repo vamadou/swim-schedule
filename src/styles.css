@@ -892,6 +892,7 @@ div.empty {
 }
 
 .modal {
+  text-align: left;
   background: var(--surface);
   width: 100%;
   max-width: 640px;
@@ -1178,4 +1179,90 @@ div.empty {
 .version {
   font-variant-numeric: tabular-nums;
   user-select: all;
+}
+
+/* Help video */
+
+.secondary .inline-icon {
+  margin-right: 4px;
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide video {
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  max-height: 58dvh;
+  aspect-ratio: 390 / 760;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.guide-caption {
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  min-height: 4.2em;
+}
+
+.guide-steps {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.guide-steps li + li {
+  border-top: 1px solid var(--line);
+}
+
+.guide-steps button {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  min-height: 44px;
+}
+
+.guide-steps button:disabled {
+  cursor: default;
+}
+
+.guide-steps button.on {
+  background: var(--accent-soft);
+}
+
+.guide-time {
+  flex: none;
+  width: 34px;
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-steps button:disabled .guide-time {
+  visibility: hidden;
+}
+
+.guide-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.92rem;
+}
+
+.guide-text span {
+  color: var(--muted);
 }
