@@ -934,6 +934,11 @@ div.empty {
   gap: 14px;
 }
 
+/* The body scrolls: its sections keep their full height instead of being squeezed to fit. */
+.modal-body > * {
+  flex-shrink: 0;
+}
+
 .modal-body .entries {
   border: 1px solid var(--line);
   border-radius: 12px;

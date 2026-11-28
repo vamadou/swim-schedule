@@ -791,6 +791,7 @@ function HeatSheet({ event, heat, timing, anchored, now, tr, favorites, highligh
           <EntryRow entry={entry} tr={tr} favorites={favorites} highlighted={highlight(entry)} onToggle={onToggle} />
         ))}
       </ul>
+      <YearBestTable event={event} tr={tr} highlight={highlight} />
       <div class="sync">
         <h3>{tr('syncTitle')}</h3>
         <p class="muted small">{tr('syncHelp')}</p>
@@ -816,7 +817,6 @@ function HeatSheet({ event, heat, timing, anchored, now, tr, favorites, highligh
           </button>
         )}
       </div>
-      <YearBestTable event={event} tr={tr} highlight={highlight} />
     </Modal>
   );
 }
