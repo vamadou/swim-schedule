@@ -23,6 +23,8 @@ document ni aucun nom n'est envoyé sur Internet.
   chronologique, avec le prochain départ mis en avant le jour même.
 - **Programme** complet, épreuve par épreuve et série par série.
 - **Heures estimées** de chaque série (voir ci-dessous) et **recalage en direct**.
+- **Partage par lien** : celui qui a importé le programme peut créer un lien ; les
+  autres l'ouvrent et voient la compétition sans passer par le PDF (voir plus bas).
 - **Démonstration** : une courte vidéo, découpée en chapitres, montre les fonctions
   sur une compétition inventée (écran d'accueil et réglages).
 - Interface en français, néerlandais et anglais ; thème clair ou sombre selon l'appareil.
@@ -59,6 +61,30 @@ du club, « CLUB/licence/année »…) ; le parseur les reconnaît par leur cont
 
 Ce sont des estimations : elles ne remplacent pas les annonces du bord du bassin.
 
+## Partage par lien
+
+Le partage évite à chacun d'importer le PDF. Il fonctionne sans serveur propre :
+
+- la compétition est compressée puis chiffrée sur l'appareil de celui qui partage ;
+- le fichier chiffré est déposé dans un dépôt GitHub public, distinct de celui-ci
+  (`vamadou/swim-schedule-data` par défaut, modifiable avec la variable
+  `VITE_SHARE_REPO` au moment du build) ;
+- le lien contient le nom du fichier et la clé, après le `#` : cette partie reste dans
+  le navigateur et n'est envoyée à aucun serveur. Qui a le lien peut lire la
+  compétition ; le dépôt seul ne révèle rien.
+
+Pour créer des liens, il faut un jeton d'accès GitHub autorisé à écrire dans ce dépôt,
+et dans celui-là seulement (jeton « fine-grained », permission *Contents* en lecture et
+écriture). Il se saisit une fois dans les réglages et reste sur l'appareil. Ouvrir un
+lien ne demande ni compte ni jeton.
+
+À savoir :
+
+- un fichier partagé reste dans l'historique du dépôt de données, même supprimé : un
+  lien reste donc valable tant que ce dépôt existe ;
+- sur iPhone, un lien touché dans une messagerie s'ouvre dans Safari, pas dans
+  l'application installée sur l'écran d'accueil ; celle-ci propose de coller le lien.
+
 ## Développement
 
 ```sh
@@ -76,6 +102,7 @@ Organisation du code :
 | `src/parser` | Texte positionné du PDF (pdf.js) → épreuves, séries, nageurs |
 | `src/timing` | Estimation des heures de départ et recalage |
 | `src/search.ts` | Recherche et favoris |
+| `src/share.ts` | Partage d'une compétition par lien chiffré |
 | `src/ui` | Interface (Preact) |
 | `src/sw.js` | Service worker : hors ligne et réception des PDF partagés |
 | `scripts/help-video` | Enregistrement de la vidéo de démonstration |

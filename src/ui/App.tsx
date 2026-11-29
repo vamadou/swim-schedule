@@ -2,11 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { clock, dayLabel, secondsOfDay, todayIso } from '../format';
 import { LANGS, detectLang, translator, type Lang, type Translate } from '../i18n';
 import { importFiles } from '../import';
+import { mergeMeets } from '../parser/parse';
 import type { Entry, Heat, Meet, SwimEvent } from '../parser/types';
 import { allStarts, listClubs, matchesFavorite, normalize, personKey, searchStarts, type Favorite, type Start } from '../search';
 import { loadPrefs, meetStore, savePrefs, type Prefs } from '../store';
 import { delayOutlook, estimateSchedule, heatDurations, heatKey, listPauses, timingFor, type Anchor, type HeatTiming, type Pause } from '../timing/estimate';
+import { download, parseShareLink, unseal, type ShareRef } from '../share';
 import { Guide } from './Guide';
+import { OpenShare, SharePanel, shareErrorMessage } from './Share';
 import { EntryRow, EventTitle, HeatCard, TimeBadge, YearBestTable, eventDetails, heatLabel } from './HeatCard';
 
 type Tab = 'followed' | 'search' | 'programme';
@@ -164,6 +167,43 @@ export function App() {
     }
   };
 
+  /** Loads a meet someone shared through a link. */
+  const openShared = async (ref: ShareRef) => {
+    if (!meets) return;
+    setNotice(null);
+    setBusy(tr('shareLoading'));
+    try {
+      const shared = await unseal(await download(ref.id), ref.key);
+      const stored = meets.find((m) => m.id === shared.id);
+      const merged = { ...(stored ? mergeMeets([stored, shared]) : shared), importedAt: Date.now() };
+      await meetStore.save(merged);
+      setMeets([...meets.filter((m) => m.id !== merged.id), merged]);
+      setPrefs({ currentMeet: merged.id });
+      setSettingsOpen(false);
+      setNotice({ kind: 'ok', lines: [tr('shareLoaded', { title: merged.title })] });
+    } catch (error) {
+      setNotice({ kind: 'error', lines: [shareErrorMessage(error, tr)] });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // A share link opened in the browser: the reference is in the fragment, which no server sees.
+  const openSharedRef = useRef(openShared);
+  openSharedRef.current = openShared;
+  useEffect(() => {
+    if (!meets) return;
+    const fromHash = () => {
+      const ref = parseShareLink(location.hash);
+      if (!ref) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      void openSharedRef.current(ref);
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, [meets !== null]);
+
   // Files handed over by the system: "Share" on Android, "Open with" on desktop.
   const handleFilesRef = useRef(handleFiles);
   handleFilesRef.current = handleFiles;
@@ -281,6 +321,7 @@ export function App() {
         <button type="button" class="secondary" onClick={() => setGuideOpen(true)}>
           <PlayIcon /> {tr('guideOpen')}
         </button>
+        <OpenShare tr={tr} onOpen={(ref) => void openShared(ref)} />
         <ImportHelp tr={tr} button={tr('importPdf')} open={detectPlatform() === 'ios'} />
         <LangSwitch lang={lang} onChange={(l) => setPrefs({ lang: l })} />
         {guideOpen && (
@@ -595,6 +636,8 @@ export function App() {
           >
             <PlayIcon /> {tr('guideOpen')}
           </button>
+          <SharePanel meet={meet} prefs={prefs} setPrefs={setPrefs} tr={tr} />
+          <OpenShare tr={tr} onOpen={(ref) => void openShared(ref)} />
           <ImportHelp tr={tr} button={tr('addPdf')} />
           <p class="muted small">{tr('privacy')}</p>
           <p class="muted small version">{tr('version', { version: versionLabel(lang) })}</p>

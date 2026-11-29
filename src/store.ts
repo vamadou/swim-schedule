@@ -43,6 +43,10 @@ export interface Prefs {
   /** Observed start times, per meet id. */
   anchors: Record<string, Anchor[]>;
   currentMeet?: string;
+  /** GitHub token of the person who shares meets. Stays on this device. */
+  shareToken?: string;
+  /** Share links already created, per meet id. */
+  shares?: Record<string, { id: string; key: string; at: number }>;
 }
 
 const PREFS_KEY = 'swim-schedule:prefs';

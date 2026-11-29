@@ -1287,3 +1287,57 @@ div.empty {
   flex: 1;
   border-top: 1.5px dashed var(--line);
 }
+
+/* Sharing a meet */
+
+.share {
+  align-self: stretch;
+  align-items: stretch;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.share .inline,
+.open-share .inline {
+  display: flex;
+  gap: 6px;
+}
+
+.share input,
+.open-share input {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-height: 44px;
+}
+
+.share-link {
+  font-size: 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.share .help {
+  max-width: none;
+}
+
+.share .notice,
+.open-share .notice {
+  margin: 0;
+  padding-right: 14px;
+}
+
+.open-share .inline,
+.open-share .notice {
+  margin: 0 14px 12px;
+}
