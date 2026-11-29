@@ -1178,7 +1178,10 @@ div.empty {
 
 .version {
   font-variant-numeric: tabular-nums;
-  user-select: all;
+  /* Tapped repeatedly to reveal the sharing section: no text selection, no double-tap zoom. */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
 }
 
 /* Help video */

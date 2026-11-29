@@ -167,6 +167,19 @@ export function App() {
     }
   };
 
+  // Creating share links is for the person who runs the app, not for every user: the section
+  // stays out of sight until the version line is tapped five times in a row.
+  const versionTaps = useRef({ count: 0, last: 0 });
+  const tapVersion = () => {
+    const taps = versionTaps.current;
+    const time = Date.now();
+    taps.count = time - taps.last < 1500 ? taps.count + 1 : 1;
+    taps.last = time;
+    if (taps.count < 5) return;
+    taps.count = 0;
+    setPrefs({ shareUnlocked: !prefs.shareUnlocked });
+  };
+
   /** Loads a meet someone shared through a link. */
   const openShared = async (ref: ShareRef) => {
     if (!meets) return;
@@ -636,11 +649,13 @@ export function App() {
           >
             <PlayIcon /> {tr('guideOpen')}
           </button>
-          <SharePanel meet={meet} prefs={prefs} setPrefs={setPrefs} tr={tr} />
+          {prefs.shareUnlocked && <SharePanel meet={meet} prefs={prefs} setPrefs={setPrefs} tr={tr} />}
           <OpenShare tr={tr} onOpen={(ref) => void openShared(ref)} />
           <ImportHelp tr={tr} button={tr('addPdf')} />
-          <p class="muted small">{tr('privacy')}</p>
-          <p class="muted small version">{tr('version', { version: versionLabel(lang) })}</p>
+          <p class="muted small">{tr(prefs.shareUnlocked ? 'privacyShare' : 'privacy')}</p>
+          <p class="muted small version" onClick={tapVersion}>
+            {tr('version', { version: versionLabel(lang) })}
+          </p>
           {confirmingDelete ? (
             <div class="confirm" role="alertdialog" aria-label={tr('deleteMeet')}>
               <p>{tr('confirmDelete', { title: meet.title })}</p>

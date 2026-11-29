@@ -43,6 +43,8 @@ export interface Prefs {
   /** Observed start times, per meet id. */
   anchors: Record<string, Anchor[]>;
   currentMeet?: string;
+  /** The sharing section of the settings has been revealed on this device. */
+  shareUnlocked?: boolean;
   /** GitHub token of the person who shares meets. Stays on this device. */
   shareToken?: string;
   /** Share links already created, per meet id. */

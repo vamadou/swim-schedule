@@ -73,6 +73,10 @@ Le partage évite à chacun d'importer le PDF. Il fonctionne sans serveur propre
   le navigateur et n'est envoyée à aucun serveur. Qui a le lien peut lire la
   compétition ; le dépôt seul ne révèle rien.
 
+La création de liens est réservée à celui qui gère l'application : la section
+correspondante des réglages est masquée, et apparaît (ou disparaît) quand on touche cinq
+fois de suite la ligne de version, en bas des réglages.
+
 Pour créer des liens, il faut un jeton d'accès GitHub autorisé à écrire dans ce dépôt,
 et dans celui-là seulement (jeton « fine-grained », permission *Contents* en lecture et
 écriture). Il se saisit une fois dans les réglages et reste sur l'appareil. Ouvrir un

@@ -85,14 +85,6 @@ export function SharePanel({ meet, prefs, setPrefs, tr }: SharePanelProps) {
             />
             <button type="submit">{tr('shareTokenSave')}</button>
           </form>
-          <details class="help">
-            <summary>{tr('shareTokenHelpTitle')}</summary>
-            <ol>
-              <li>{tr('shareTokenHelp1', { repo: SHARE_REPO })}</li>
-              <li>{tr('shareTokenHelp2', { repo: SHARE_REPO.split('/')[1] })}</li>
-              <li>{tr('shareTokenHelp3')}</li>
-            </ol>
-          </details>
         </>
       ) : (
         <>
