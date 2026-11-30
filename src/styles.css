@@ -1404,3 +1404,22 @@ div.empty {
   font-weight: 800;
   letter-spacing: 0.1em;
 }
+
+/* The club's logo comes with a white background: it sits on a white tile in both themes. */
+.brand-logo {
+  width: 140px;
+  height: 140px;
+  padding: 8px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.brand-logo.small {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border-radius: 10px;
+  margin-right: 6px;
+}

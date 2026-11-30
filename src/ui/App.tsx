@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { brand } from '../brand';
+import { BRAND_LOGO, brand } from '../brand';
 import { clock, dayLabel, secondsOfDay, todayIso } from '../format';
 import { LANGS, detectLang, translator, type Lang, type Translate } from '../i18n';
 import { importFiles } from '../import';
@@ -318,10 +318,14 @@ export function App() {
       <div class={`app welcome${dragging ? ' dragging' : ''}`} {...dropProps}>
         {fileInputEl}
         <header class="hero">
-          <div class="logo" aria-hidden="true">
-            <Waves />
-          </div>
-          {brand && (
+          {BRAND_LOGO ? (
+            <img class="brand-logo" src={BRAND_LOGO} alt={brand!.name} width="140" height="140" />
+          ) : (
+            <div class="logo" aria-hidden="true">
+              <Waves />
+            </div>
+          )}
+          {brand && !BRAND_LOGO && (
             <p class="brand-mark" title={brand.fullName}>
               {brand.name}
             </p>
@@ -411,8 +415,9 @@ export function App() {
     <div class={`app${dragging ? ' dragging' : ''}`} {...dropProps}>
       {fileInputEl}
       <header class="topbar">
+        {BRAND_LOGO && <img class="brand-logo small" src={BRAND_LOGO} alt={brand!.name} title={brand!.fullName} width="44" height="44" />}
         <div class="meet">
-          {brand && (
+          {brand && !BRAND_LOGO && (
             <p class="brand-eyebrow" title={brand.fullName}>
               {brand.name}
             </p>

@@ -16,6 +16,8 @@ export interface Brand {
   club: Favorite;
   /** Until the club makes the app its own, say that it is not the club's. */
   official: boolean;
+  /** The club's logo, a file of the club's folder. It has a white background of its own. */
+  logo?: string;
 }
 
 const BRANDS: Record<string, Brand> = {
@@ -26,11 +28,15 @@ const BRANDS: Record<string, Brand> = {
     lang: 'nl',
     club: { kind: 'club', key: 'klsvz', label: 'KLSVZ' },
     official: false,
+    logo: 'logo.webp',
   },
 };
 
 /** The brand of the page being shown, set by the page itself (<html data-brand="…">). */
 export const brand: Brand | undefined = BRANDS[document.documentElement.dataset.brand ?? ''];
+
+/** Address of the club's logo: a branded page is served from the club's folder. */
+export const BRAND_LOGO = brand?.logo ? new URL(brand.logo, document.baseURI).href : undefined;
 
 /** Address of the app's root folder: a branded page lives one folder below it. */
 export const APP_ROOT = new URL(brand ? '../' : './', document.baseURI).href;
