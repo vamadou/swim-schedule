@@ -1,6 +1,7 @@
 /* Service worker: makes the app available offline and receives PDFs shared from other apps. */
 const CACHE = `swim-schedule-${__VERSION__}`;
 const ASSETS = __ASSETS__;
+const PAGES = __PAGES__;
 const SHARED = 'shared-files';
 
 /**
@@ -20,11 +21,16 @@ async function precache() {
       await cache.put(url, response);
     }),
   );
-  const page = await (await cache.match('./')).text();
-  const entries = ASSETS.filter((url) => /(^|\/)index-[^/]*\.(js|css)$/.test(url));
-  if (!entries.every((url) => page.includes(url))) {
-    await caches.delete(CACHE);
-    throw new Error('The page does not belong to this version: retrying at the next visit.');
+  // Every script and style sheet a page asks for must be one of the files of this version.
+  const known = new Set(ASSETS.map((url) => new URL(url, self.registration.scope).href));
+  for (const page of PAGES) {
+    const address = new URL(page, self.registration.scope);
+    const html = await (await cache.match(address)).text();
+    const wanted = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((m) => new URL(m[1], address).href);
+    if (wanted.length === 0 || !wanted.every((url) => known.has(url))) {
+      await caches.delete(CACHE);
+      throw new Error(`${page} does not belong to this version: retrying at the next visit.`);
+    }
   }
 }
 
@@ -50,7 +56,8 @@ async function receiveShare(request) {
     const name = encodeURIComponent(file.name || `shared-${n}.pdf`);
     await cache.put(new URL(`./shared/${n++}/${name}`, self.registration.scope), new Response(file, { headers: { 'Content-Type': 'application/pdf' } }));
   }
-  return Response.redirect(new URL('./?shared', self.registration.scope), 303);
+  // Back to the page the files were shared to: the plain app or a club's page.
+  return Response.redirect(new URL('./?shared', request.url), 303);
 }
 
 self.addEventListener('fetch', (event) => {
@@ -71,7 +78,9 @@ self.addEventListener('fetch', (event) => {
  */
 async function openPage(request) {
   const cache = await caches.open(CACHE);
-  const stored = () => cache.match(new URL('./', self.registration.scope), { ignoreVary: true });
+  // The stored copy of this very page (a club's page has its own), else of the plain app.
+  const stored = async () =>
+    (await cache.match(request, { ignoreSearch: true, ignoreVary: true })) ?? cache.match(new URL('./', self.registration.scope), { ignoreVary: true });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
   try {

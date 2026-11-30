@@ -1,4 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
+import { APP_ROOT } from '../brand';
 import type { Lang, MessageKey, Translate } from '../i18n';
 import chapters from './guide.json';
 
@@ -53,8 +54,8 @@ export function Guide({ lang, tr }: { lang: Lang; tr: Translate }) {
       ) : (
         <video
           ref={video}
-          src={`./help/guide-${lang}.mp4`}
-          poster={`./help/guide-${lang}.jpg`}
+          src={`${APP_ROOT}help/guide-${lang}.mp4`}
+          poster={`${APP_ROOT}help/guide-${lang}.jpg`}
           controls
           playsInline
           muted

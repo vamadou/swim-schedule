@@ -89,6 +89,21 @@ lien ne demande ni compte ni jeton.
 - sur iPhone, un lien touché dans une messagerie s'ouvre dans Safari, pas dans
   l'application installée sur l'écran d'accueil ; celle-ci propose de coller le lien.
 
+## Version aux couleurs d'un club
+
+Un club peut avoir sa propre adresse (`…/klsvz/` pour KLSVZ). C'est la même application,
+avec les mêmes données et les mêmes mises à jour ; seuls changent :
+
+- la couleur principale, le nom du club à l'accueil et dans l'en-tête ;
+- le nom et l'icône de l'application installée sur l'écran d'accueil ;
+- le club, suivi d'office à la première visite (on peut ensuite le retirer) ;
+- la langue par défaut quand l'appareil n'en demande aucune des trois.
+
+Pour ajouter un club : une entrée dans `src/brand.ts`, sa palette dans `src/styles.css`,
+une page `<club>/index.html` déclarée dans `vite.config.ts`, et son manifeste et ses
+icônes dans `public/<club>/`. Tant que le club n'a pas adopté l'application, la page
+indique qu'elle n'est pas officielle (`official: false`).
+
 ## Développement
 
 ```sh
@@ -107,6 +122,7 @@ Organisation du code :
 | `src/timing` | Estimation des heures de départ et recalage |
 | `src/search.ts` | Recherche et favoris |
 | `src/share.ts` | Partage d'une compétition par lien chiffré |
+| `src/brand.ts`, `klsvz/` | Version aux couleurs d'un club |
 | `src/ui` | Interface (Preact) |
 | `src/sw.js` | Service worker : hors ligne et réception des PDF partagés |
 | `scripts/help-video` | Enregistrement de la vidéo de démonstration |

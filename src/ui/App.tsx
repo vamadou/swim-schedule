@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { brand } from '../brand';
 import { clock, dayLabel, secondsOfDay, todayIso } from '../format';
 import { LANGS, detectLang, translator, type Lang, type Translate } from '../i18n';
 import { importFiles } from '../import';
@@ -87,7 +88,7 @@ export function App() {
     return () => clearTimeout(id);
   }, [notice]);
 
-  const lang: Lang = prefs.lang ?? detectLang();
+  const lang: Lang = prefs.lang ?? detectLang(brand?.lang);
   const tr = useMemo(() => translator(lang), [lang]);
   const setPrefs = (patch: Partial<Prefs>) =>
     setPrefsState((p) => {
@@ -320,8 +321,15 @@ export function App() {
           <div class="logo" aria-hidden="true">
             <Waves />
           </div>
+          {brand && (
+            <p class="brand-mark" title={brand.fullName}>
+              {brand.name}
+            </p>
+          )}
           <h1>{tr('appName')}</h1>
           <p class="tagline">{tr('tagline')}</p>
+          {brand && <p class="brand-full">{brand.fullName}</p>}
+          {brand && !brand.official && <p class="brand-note">{tr('unofficial')}</p>}
         </header>
         {updateEl}
         {noticeEl}
@@ -404,6 +412,11 @@ export function App() {
       {fileInputEl}
       <header class="topbar">
         <div class="meet">
+          {brand && (
+            <p class="brand-eyebrow" title={brand.fullName}>
+              {brand.name}
+            </p>
+          )}
           {meets.length > 1 ? (
             <select class="meet-select" aria-label={tr('meets')} value={meet.id} onChange={(e) => setPrefs({ currentMeet: (e.target as HTMLSelectElement).value })}>
               {meets.map((m) => (
@@ -653,6 +666,7 @@ export function App() {
           <OpenShare tr={tr} onOpen={(ref) => void openShared(ref)} />
           <ImportHelp tr={tr} button={tr('addPdf')} />
           <p class="muted small">{tr(prefs.shareUnlocked ? 'privacyShare' : 'privacy')}</p>
+          {brand && !brand.official && <p class="muted small">{tr('unofficial')}</p>}
           <p class="muted small version" onClick={tapVersion}>
             {tr('version', { version: versionLabel(lang) })}
           </p>

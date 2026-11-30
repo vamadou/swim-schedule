@@ -7,6 +7,7 @@
   --muted: #5b7282;
   --line: #d6e2ea;
   --accent: #0b6e99;
+  --accent-hover: #085577;
   --accent-strong: #085577;
   --on-accent: #ffffff;
   --accent-soft: #dff0f8;
@@ -37,6 +38,7 @@
     --muted: #93aab8;
     --line: #2a4252;
     --accent: #4db8e0;
+  --accent-hover: #7dcdea;
     --accent-strong: #7dcdea;
     --on-accent: #06222e;
     --accent-soft: #173b4c;
@@ -61,6 +63,7 @@
   --muted: #93aab8;
   --line: #2a4252;
   --accent: #4db8e0;
+  --accent-hover: #7dcdea;
   --accent-strong: #7dcdea;
   --on-accent: #06222e;
   --accent-soft: #173b4c;
@@ -204,7 +207,7 @@ button {
 
 @media (hover: hover) {
   .primary:hover {
-    background: var(--accent-strong);
+    background: var(--accent-hover);
   }
 }
 
@@ -223,7 +226,7 @@ button {
 }
 
 .link {
-  color: var(--accent);
+  color: var(--accent-strong);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1343,4 +1346,61 @@ div.empty {
 .open-share .inline,
 .open-share .notice {
   margin: 0 14px 12px;
+}
+
+/* A club's page: its colour in place of the app's blue. The green of KLSVZ's caps is too light
+   to carry white text, so buttons use it with dark text, and text uses a darker green. */
+
+:root[data-brand='klsvz'] {
+  --accent: #0db04d;
+  --accent-hover: #0a9a43;
+  --accent-strong: #066a2f;
+  --on-accent: #06210f;
+  --accent-soft: #dff5e6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-brand='klsvz']:not([data-theme='light']) {
+    --accent: #35d07a;
+    --accent-hover: #5fdc96;
+    --accent-strong: #7be3a6;
+    --on-accent: #052912;
+    --accent-soft: #143a24;
+  }
+}
+
+:root[data-brand='klsvz'][data-theme='dark'] {
+  --accent: #35d07a;
+  --accent-hover: #5fdc96;
+  --accent-strong: #7be3a6;
+  --on-accent: #052912;
+  --accent-soft: #143a24;
+}
+
+.brand-mark {
+  display: inline-block;
+  margin: 6px 0 2px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.brand-full {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.brand-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.brand-eyebrow {
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }

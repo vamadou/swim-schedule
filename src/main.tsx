@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import './styles.css';
+import { APP_ROOT } from './brand';
 import { App, UPDATE_EVENT } from './ui/App';
 
 render(<App />, document.getElementById('app')!);
@@ -15,7 +16,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD && !embedded) {
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('./sw.js')
+      .register(new URL('sw.js', APP_ROOT), { scope: APP_ROOT })
       .then((registration) => {
         // An installed app can stay open for days: look for a new version each time it comes back.
         document.addEventListener('visibilitychange', () => {

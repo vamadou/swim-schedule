@@ -148,6 +148,7 @@ const fr = {
   shareErrNotFound: 'Ce lien ne mène plus à rien : la compétition partagée a été supprimée.',
   shareErrKey: 'Ce lien est incomplet : la compétition ne peut pas être déchiffrée. Recopiez-le en entier.',
   shareErrInvalid: 'Ce lien de partage n’est pas reconnu.',
+  unofficial: 'Application non officielle, réalisée par un parent du club.',
   updateReady: 'Nouvelle version disponible',
   reload: 'Recharger',
 };
@@ -301,6 +302,7 @@ const nl: Dict = {
   shareErrNotFound: 'Deze link werkt niet meer: de gedeelde wedstrijd is verwijderd.',
   shareErrKey: 'Deze link is onvolledig: de wedstrijd kan niet ontsleuteld worden. Kopieer hem volledig.',
   shareErrInvalid: 'Deze deellink wordt niet herkend.',
+  unofficial: 'Niet-officiële app, gemaakt door een ouder van de club.',
   updateReady: 'Nieuwe versie beschikbaar',
   reload: 'Herladen',
 };
@@ -452,6 +454,7 @@ const en: Dict = {
   shareErrNotFound: 'This link no longer leads anywhere: the shared meet was deleted.',
   shareErrKey: 'This link is incomplete: the meet cannot be decrypted. Copy the whole link.',
   shareErrInvalid: 'This share link is not recognised.',
+  unofficial: 'Unofficial app, made by a parent of the club.',
   updateReady: 'New version available',
   reload: 'Reload',
 };
@@ -470,10 +473,10 @@ export function translator(lang: Lang): Translate {
   };
 }
 
-export function detectLang(): Lang {
+export function detectLang(fallback: Lang = 'fr'): Lang {
   for (const l of navigator.languages ?? [navigator.language]) {
     const short = l.slice(0, 2).toLowerCase();
     if ((LANGS as string[]).includes(short)) return short as Lang;
   }
-  return 'fr';
+  return fallback;
 }

@@ -1,3 +1,4 @@
+import { brand } from './brand';
 import type { Lang } from './i18n';
 import type { Meet } from './parser/types';
 import type { Favorite } from './search';
@@ -43,6 +44,8 @@ export interface Prefs {
   /** Observed start times, per meet id. */
   anchors: Record<string, Anchor[]>;
   currentMeet?: string;
+  /** Branded pages whose club has already been added to the favourites on this device. */
+  brandSeeded?: string[];
   /** The sharing section of the settings has been revealed on this device. */
   shareUnlocked?: boolean;
   /** GitHub token of the person who shares meets. Stays on this device. */
@@ -54,13 +57,25 @@ export interface Prefs {
 const PREFS_KEY = 'swim-schedule:prefs';
 const DEFAULT_PREFS: Prefs = { turnover: 60, favorites: [], anchors: {} };
 
-export function loadPrefs(): Prefs {
+function readPrefs(): Prefs {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     return raw ? { ...DEFAULT_PREFS, ...JSON.parse(raw) } : DEFAULT_PREFS;
   } catch {
     return DEFAULT_PREFS;
   }
+}
+
+export function loadPrefs(): Prefs {
+  const prefs = readPrefs();
+  // First visit of a club's page on this device: its club is followed from the start.
+  // Done once, so that removing the club afterwards is respected.
+  if (!brand || prefs.brandSeeded?.includes(brand.id)) return prefs;
+  const { club, id } = brand;
+  const known = prefs.favorites.some((f) => f.kind === 'club' && f.key === club.key);
+  const seeded = { ...prefs, favorites: known ? prefs.favorites : [...prefs.favorites, club], brandSeeded: [...(prefs.brandSeeded ?? []), id] };
+  savePrefs(seeded);
+  return seeded;
 }
 
 export function savePrefs(prefs: Prefs): void {
